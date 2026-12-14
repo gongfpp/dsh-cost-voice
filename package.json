@@ -1,6 +1,6 @@
 {
   "name": "dsh-cost-voice",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "scripts": {
     "test": "node scripts/test-core.mjs && node scripts/test-host.mjs && node scripts/test-client.mjs && node scripts/smoke-host.mjs && node scripts/smoke-client.mjs"
   },
@@ -43,6 +43,7 @@
     "docs/preview-settings.png",
     "README.md",
     "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
     "CHANGELOG.md"
   ],
   "dsh": {
