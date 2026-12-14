@@ -1,6 +1,6 @@
 {
   "name": "dsh-cost-voice",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "scripts": {
     "test": "node scripts/test-core.mjs && node scripts/test-host.mjs && node scripts/test-client.mjs && node scripts/smoke-host.mjs && node scripts/smoke-client.mjs"
   },
@@ -21,7 +21,7 @@
     "alipay"
   ],
   "engines": {
-    "dsh": ">=0.2.1-0 <0.3.0-0",
+    "dsh": ">=0.2.1-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0",
     "node": ">=22"
   },
   "exports": {
@@ -54,7 +54,7 @@
       "platform": "web"
     },
     "compatibility": {
-      "dsh": ">=0.2.1-0 <0.3.0-0"
+      "dsh": ">=0.2.1-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0"
     }
   },
   "dshhub": {
@@ -71,7 +71,7 @@
     ],
     "capabilities": {},
     "compatibility": {
-      "dsh": ">=0.2.1-0 <0.3.0-0",
+      "dsh": ">=0.2.1-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0",
       "node": ">=22"
     },
     "permissions": {}
@@ -89,4 +89,3 @@
     "url": "https://github.com/gongfpp/dsh-cost-voice/issues"
   }
 }
-
