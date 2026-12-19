@@ -174,6 +174,7 @@ export function apply(ctx, config = {}) {
         turn: data.turn,
         startSeq: event.seq,
         usage: emptyUsage(),
+        calls: [],
         provider: '',
         model: '',
       })
@@ -190,10 +191,15 @@ export function apply(ctx, config = {}) {
     if (event.type === 'assistant/message') {
       const state = turns.get(sessionId)
       if (!state || data.turn !== state.turn) return
-      addUsage(state.usage, data.usage)
       const source = data.message?.source
       if (source?.provider) state.provider = source.provider
       if (source?.model) state.model = source.model
+      const usage = emptyUsage()
+      addUsage(usage, data.usage)
+      if (Object.values(usage).some(tokens => tokens > 0)) {
+        state.calls.push({ provider: state.provider, model: state.model, usage })
+        addUsage(state.usage, usage)
+      }
       return
     }
     if (event.type !== 'turn/end') return
@@ -206,6 +212,7 @@ export function apply(ctx, config = {}) {
       turn: data.turn,
       kind: data.reason?.kind ?? 'unknown',
       usage: state.usage,
+      calls: state.calls,
       provider: state.provider,
       model: state.model,
       costCny: null,

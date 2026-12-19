@@ -76,7 +76,7 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * 按一轮用量与单价估算费用（元）。
+     * 按用量与单价估算费用（元）。
      * harness 的 usage.outputTokens 已经包含推理 token（dsh-llm-pi-ai 的 mapUsage 约定），
      * 所以这里不能再单独加一次 reasoningTokens，否则推理多的轮次会被算贵一倍。
      */
@@ -88,7 +88,7 @@ window.__ModuleLoader__.load({
         + per(usage.cacheWriteTokens, price.cacheWrite)
     }
 
-    /** 某轮用到的模型单价（元/百万 token）：用户覆盖 > 费用插件价格表 > 兜底单价。 */
+    /** 模型单价（元/百万 token）：用户覆盖 > 费用插件价格表 > 兜底单价。 */
     function pickPrice({ config, pricing, record }) {
       const key = `${record?.provider ?? ''}/${record?.model ?? ''}`
       const override = config?.modelPrices?.[key] ?? {}
@@ -117,7 +117,15 @@ window.__ModuleLoader__.load({
       if (usable && known) return { amount: record.costCny, source: 'cost-meter' }
       // 兼容只带 costCny 的旧版宿主：有正数金额就采信。
       if (usable && typeof record?.costCny === 'number' && record.costCny > 0) return { amount: record.costCny, source: 'cost-meter' }
-      return { amount: estimateFromUsage(record?.usage, pickPrice({ config, pricing, record })), source: 'estimate' }
+      const estimate = (usage, model) => estimateFromUsage(usage, pickPrice({ config, pricing, record: model }))
+      const calls = Array.isArray(record?.calls) ? record.calls : []
+      const [first] = calls
+      // 同一模型继续按合计用量计价，保留分币边界上的计算精度；旧宿主仍可使用整轮记录。
+      const mixed = calls.some(call => call.provider !== first.provider || call.model !== first.model)
+      const amount = mixed
+        ? calls.reduce((total, call) => total + estimate(call.usage, call), 0)
+        : estimate(record?.usage, first ?? record)
+      return { amount, source: 'estimate' }
     }
 
     let ACTIVE_LOCALE = 'zh'
@@ -385,11 +393,6 @@ window.__ModuleLoader__.load({
           if (pricing && typeof pricing === 'object') emit({ pricing })
         } catch { /* 价格表读不到时用兜底单价 */ }
       }
-
-      /** 某一轮使用模型的价格（元/百万 token）：用户覆盖 > 费用插件价格表 > 兜底单价。 */
-      const priceOf = (record) => pickPrice({ config: view.config, pricing: view.pricing, record })
-
-      const estimateAmount = (record) => estimateFromUsage(record?.usage, priceOf(record))
 
       const resolveAmount = (record) => resolveAmountOf({ config: view.config, pricing: view.pricing, record })
 

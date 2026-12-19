@@ -2,7 +2,7 @@
   "name": "dsh-cost-voice",
   "version": "1.3.1",
   "scripts": {
-    "test": "node scripts/test-core.mjs && node scripts/test-host.mjs && node scripts/test-client.mjs && node scripts/smoke-host.mjs && node scripts/smoke-client.mjs"
+    "test": "node scripts/test-core.mjs && node scripts/test-host.mjs && node scripts/test-client.mjs && node --test scripts/test-turn-pricing.mjs && node scripts/smoke-host.mjs && node scripts/smoke-client.mjs"
   },
   "description": "大白饭到账语音播报：每轮会话结束默认用内置大白饭声音播报本轮估算花费，也可切换支付宝音色；音频全部内置，无需语音服务。Dabaifan per-turn spend voice announcements for DeepSeek Harness.",
   "type": "module",
