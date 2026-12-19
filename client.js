@@ -61,7 +61,11 @@ window.__ModuleLoader__.load({
 
     /** 真正的零保持零；正数不足一分时仍播一分，避免听成免费。 */
     function roundedAmount(amount) {
-      return amount > 0 ? Math.max(0.01, Math.round(amount * 100) / 100) : 0
+      if (!(amount > 0)) return 0
+      // 先移动十进制小数点，避免 0.145 * 100 落到 14.5 以下。
+      const [coefficient, exponent = '0'] = String(Number(amount)).split('e')
+      const cents = Number(`${coefficient}e${Number(exponent) + 2}`)
+      return Math.max(0.01, Math.round(cents) / 100)
     }
 
     /** 金额 -> 片段名（整数 + 点 + 小数逐位 + 元）。 */

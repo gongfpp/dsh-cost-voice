@@ -68,3 +68,15 @@ test('a free model override stays zero and only metered token categories contrib
   assert.deepEqual({ ...price }, { input: 0, output: 0, cachedInput: 0.5, cacheWrite: 2 })
   assert.equal(estimateFromUsage({ inputTokens: 'invalid', outputTokens: 10, cacheReadTokens: 1_000_000, cacheWriteTokens: 500_000, reasoningTokens: 5 }, price), 1.5)
 })
+
+test('clip formatting rounds half cents up without rounding values below the midpoint up', t => {
+  const { helpers: { amountClips } } = loadClient(t)
+  for (const [amount, clips] of [
+    [0.1449, ['0', 'dot', '1', '4', 'yuan']],
+    [0.145, ['0', 'dot', '1', '5', 'yuan']],
+    [1.005, ['1', 'dot', '0', '1', 'yuan']],
+    [1e-8, ['0', 'dot', '0', '1', 'yuan']],
+  ]) {
+    assert.deepEqual([...amountClips(amount)], clips, String(amount))
+  }
+})
