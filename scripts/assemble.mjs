@@ -54,6 +54,7 @@ export function amountClips(amount) {
 export function assemble(packDir, clips, output, prefix) {
   const dir = resolve(packDir)
   const list = [...(prefix ? [prefix] : []), ...clips]
+  if (list.some((name) => /[/\\:\0\r\n]/u.test(name))) throw new Error('片段名必须是不含路径的单个文件名')
   const tmp = mkdtempSync(join(tmpdir(), 'voice-'))
   try {
     // 先逐段裁掉首尾静音，再按每段的平均音量做静态增益，最后拼接。

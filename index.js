@@ -79,7 +79,10 @@ function loadPriceCatalog(root, ctx) {
   try {
     const meter = ctx?.get?.('costMeter')
     const catalog = meter && typeof meter.getPriceCatalog === 'function' ? meter.getPriceCatalog() : null
-    if (catalog && typeof catalog.then === 'function') return null
+    if (catalog && typeof catalog.then === 'function') {
+      void Promise.resolve(catalog).catch(() => console.warn('[cost-voice] 读取费用插件价格目录失败'))
+      return null
+    }
     if (catalog) {
       const table = normalizeCatalog(catalog, 'USD')
       if (countOf(table) > 0) return { source: 'dsh-cost-meter', generatedAt: null, fx: USD_TO_CNY, count: countOf(table), providers: table }
@@ -133,7 +136,9 @@ export function apply(ctx, config = {}) {
 
   const remember = (record) => {
     events.push(record)
-    if (events.length > 200) events.splice(0, events.length - 200)
+    if (events.length > 200) {
+      for (const expired of events.splice(0, events.length - 200)) pendingCost.delete(expired.seq)
+    }
   }
 
   /**
@@ -298,11 +303,17 @@ export function apply(ctx, config = {}) {
       const file = url.searchParams.get('name') ?? ''
       if (!PACK_FILES.test(file)) return new Response('unknown clip', { status: 404 })
       const path = join(root, 'assets', 'voices', file)
-      const mtimeMs = statSync(path).mtimeMs
       let cached = clipCache.get(file)
-      if (!cached || cached.mtimeMs !== mtimeMs) {
-        cached = { mtimeMs, buffer: readFileSync(path) }
-        clipCache.set(file, cached)
+      try {
+        const mtimeMs = statSync(path).mtimeMs
+        if (!cached || cached.mtimeMs !== mtimeMs) {
+          cached = { mtimeMs, buffer: readFileSync(path) }
+          clipCache.set(file, cached)
+        }
+      } catch (error) {
+        if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error
+        clipCache.delete(file)
+        return new Response('unknown clip', { status: 404 })
       }
       return new Response(cached.buffer, {
         status: 200,

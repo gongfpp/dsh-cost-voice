@@ -61,6 +61,8 @@ checks.clipType = goodClip.headers.get('content-type')
 checks.clipBytes = (await goodClip.arrayBuffer()).byteLength
 const badClip = await routes.get('/api/cost-voice/clip').fetch(new Request('http://x/api/cost-voice/clip?name=../index.js'))
 checks.badClipStatus = badClip.status
+const missingClip = await routes.get('/api/cost-voice/clip').fetch(new Request('http://x/api/cost-voice/clip?name=alipay-zh/no-such-clip.mp3'))
+checks.missingClipStatus = missingClip.status
 const amountClip = await routes.get('/api/cost-voice/clip').fetch(new Request('http://x/api/cost-voice/clip?name=dabaifan-amounts/12.mp3'))
 checks.amountClipStatus = amountClip.status
 checks.amountClipBytes = (await amountClip.arrayBuffer()).byteLength
@@ -86,6 +88,7 @@ if (checks.costCny !== 0.0123) fail.push('cost from costMeter')
 if (checks.costMeterFlag !== true) fail.push('costMeter flag')
 if (checks.clipStatus !== 200 || checks.clipBytes < 1000) fail.push('clip route')
 if (checks.badClipStatus !== 404) fail.push('clip guard')
+if (checks.missingClipStatus !== 404) fail.push('missing clip')
 if (checks.amountClipStatus !== 200 || !(checks.amountClipBytes > 1000)) fail.push('amount clip')
 if (checks.pricingStatus !== 200 || !(checks.pricingCount > 0)) fail.push('pricing catalog')
 if (!deepseek || !(deepseek.input > 0) || !(deepseek.output > 0)) fail.push('per-model price')

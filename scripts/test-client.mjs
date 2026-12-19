@@ -124,6 +124,12 @@ await check('刷新后同一轮不重复播报', async () => {
   const next = harness({ storage: h.storage }); await next.start(1); await next.turn(2)
   assert.equal(next.controller.getSnapshot().log.length, 1); assert.equal(next.contexts.length, 0); next.dispose()
 })
+await check('本地去重记录为 null 时仍处理新轮次', async () => {
+  const storage = new Map([['dsh-cost-voice.seen.v1', 'null']])
+  const h = harness({ storage }); await h.start(0); await h.turn(1); await h.advance(1000)
+  assert.equal(h.controller.getSnapshot().log[0].state, 'played')
+  h.dispose()
+})
 await check('刷新或重新启用后将瞬态记录标为中断，可手动重试且不自动重播', async () => {
   const h = harness(); await h.start(); await h.turn(2); await h.turn(3)
   assert.equal(h.controller.getSnapshot().log.find((x) => x.turn === 2).state, 'playing')

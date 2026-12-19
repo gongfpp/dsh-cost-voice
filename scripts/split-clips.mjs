@@ -11,12 +11,15 @@ if (!input || !outDir || !namesArg) {
   process.exit(1)
 }
 const names = namesArg.split(',').map((s) => s.trim()).filter(Boolean)
+if (names.some((name) => /[/\\:\0\r\n]/u.test(name))) throw new Error('片段名必须是不含路径的单个文件名')
 const noise = noiseArg ?? '-32dB'
 const minGap = gapArg ?? '0.12'
 
 function detect() {
   const args = ['-hide_banner', '-loglevel', 'info', '-i', input, '-af', `silencedetect=noise=${noise}:d=${minGap}`, '-f', 'null', 'NUL']
   const result = spawnSync('ffmpeg', args, { encoding: 'utf8' })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error('FFmpeg 静音检测失败：' + String(result.stderr ?? '').trim())
   const stderr = String(result.stderr ?? '')
   const starts = [...stderr.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]))
   const ends = [...stderr.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]))

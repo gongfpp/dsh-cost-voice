@@ -196,7 +196,7 @@ window.__ModuleLoader__.load({
         ? { ...entry, state: 'failed', error: t('audioInterrupted') }
         : entry)
       writeJSON(LOG_KEY, log)
-      let seen = (() => { try { const raw = localStorage.getItem(SEEN_KEY); return raw ? JSON.parse(raw) : {} } catch { return {} } })()
+      let seen = readJSON(SEEN_KEY, {})
       let view = {
         config,
         log,
