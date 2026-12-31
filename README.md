@@ -8,9 +8,9 @@
 [![npm version](https://img.shields.io/npm/v/dsh-cost-voice?label=npm)](https://www.npmjs.com/package/dsh-cost-voice)
 [![License: MIT](https://img.shields.io/npm/l/dsh-cost-voice?label=License)](LICENSE)
 
-已发布版本 **1.3.1**。声明支持 DSH Web `>=0.2.1-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`，历史发布在 `0.3.0-rc.1` 验证过设置页和宿主加载。
+已发布版本 **1.3.2**。声明支持 DSH Web `>=0.2.1-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-0 <0.5.0-0`（已在 `0.4.0-rc.2` 实测），1.3.1 在 `0.3.0-rc.1` 验证过设置页和宿主加载。
 
-本分支的播报和估算修复见 [未发布变更](CHANGELOG.md#未发布)。
+1.3.2 的 DSH 0.4 适配，以及混用模型估算、音频 404 与去重恢复修复见 [更新记录](CHANGELOG.md#132--2026-12-31)。
 
 音频随包提供，由浏览器从 DSH 宿主加载。安装后点一次「试听」即可启用播放，无需 TTS 服务。
 
