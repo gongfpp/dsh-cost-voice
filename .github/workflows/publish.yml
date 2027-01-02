@@ -1,0 +1,30 @@
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: Verify tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          node -e 'const v=require("./package.json").version; const t=process.env.GITHUB_REF_NAME.replace(/^v/, ""); if (v !== t) { console.error("tag " + process.env.GITHUB_REF_NAME + " does not match package.json " + v); process.exit(1); }'
+      - name: Use npm CLI with trusted publishing support
+        run: npm install --global npm@latest
+      - name: Publish
+        run: npm publish --access public
